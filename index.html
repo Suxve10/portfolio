@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Daniel Martínez builds bilingual retail software. Explore a two-store inventory demonstration and the design decisions behind Rubio’s Carnicería.">
+<title>Daniel Martínez · Retail systems</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132d32;--muted:#4b6263;--paper:#f8f7f1;--line:#d4dcd5;--green:#ccf785;--teal:#176458}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.55 system-ui,sans-serif}
+main,nav,footer{width:min(1130px,91%);margin:auto}
+a{color:inherit;text-underline-offset:5px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:10px;background:white;min-height:46px;padding:8px 16px;font-weight:650}
+:focus-visible{outline:3px solid #d57735;outline-offset:4px}
+nav,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:16px}
+nav{padding:22px 0;border-bottom:1px solid var(--line);font-size:15px}
+nav b{font-size:18px;letter-spacing:-.7px;margin-right:auto}
+nav b:before{content:"";display:inline-block;background:var(--teal);width:13px;height:13px;border-radius:4px;margin-right:9px;transform:rotate(12deg)}
+nav button{font-size:14px;padding:6px 12px;min-height:42px;background:none}
+header{display:grid;grid-template-columns:1.22fr 1fr;align-items:center;gap:5%;padding:65px 0}
+h1,h2,h3,p{margin:0}
+h1,h2{font-weight:600;letter-spacing:-.062em;line-height:1.04;text-wrap:balance}
+h1{font-size:clamp(45px,5.1vw,76px);margin:20px 0}
+h2{font-size:clamp(32px,3.4vw,50px);margin:12px 0 24px}
+h3{font-size:21px;letter-spacing:-.035em;line-height:1.25;margin:10px 0}
+p{color:var(--muted)}
+small,.tag{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.cta{display:inline-block;background:var(--ink);color:white;padding:13px 20px;border-radius:10px;text-decoration:none;margin-top:24px;font-weight:600}
+.art{background-color:var(--ink);border-radius:26px;color:var(--green);padding:25px;background-image:linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:26px 26px}
+.art svg{display:block;width:100%;margin:8px auto}
+.art small{color:var(--green)}
+section{border-top:1px solid var(--line);padding:48px 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.cards article{border-top:2px solid var(--ink);padding:18px 0}
+.cards p,.note{font-size:16px}
+.panel{display:grid;grid-template-columns:1.22fr 1fr;gap:16px;background:white;border:1px solid var(--line);padding:16px;border-radius:24px;margin:22px 0 12px}
+.controls{padding:14px}
+.switch{display:flex;background:#eef1ed;padding:4px;border-radius:14px;margin:16px 0 24px;gap:4px}
+.switch button{flex:1;border:none;background:none;padding:7px;font-size:16px}
+.switch button[aria-pressed=true]{background:var(--ink);color:white}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+label{font-size:15px;font-weight:600}
+input{display:block;width:100%;font-size:21px;padding:10px 12px;margin-top:5px;border-radius:10px;border:1px solid #a4b7af}
+.result{background:var(--ink);color:white;border-radius:15px;padding:28px;display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+.result p,.result small{color:#d7e7e1}
+output{font-size:clamp(50px,6vw,84px);letter-spacing:-.06em;line-height:1.1;color:var(--green);font-weight:600}
+.track{height:14px;background:#476065;display:flex;border-radius:10px;overflow:hidden;margin:8px 0}
+#shelf{background:var(--green)}#transit{background:#87c4dc}
+details{padding:18px 0;border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:650;min-height:36px}
+details p{max-width:780px;margin:10px 0}
+footer{border-top:1px solid var(--line);padding:25px 0 44px;font-size:15px;flex-wrap:wrap}
+@media(max-width:760px){header,.panel,.cards{grid-template-columns:1fr}header{gap:28px;padding:36px 0}.art{padding:18px}.art svg{max-width:335px}.cards{gap:8px}.panel{padding:8px}.controls{padding:10px}.result{padding:20px}section{padding:34px 0}nav{gap:10px}nav b{font-size:16px}nav a{font-size:14px}.fields{gap:10px}.line{flex-wrap:wrap}header p{font-size:16px}.switch button{font-size:15px}label{display:flex;flex-direction:column;justify-content:space-between}nav button{padding:6px 8px}}
+@media(max-width:365px){nav{flex-wrap:wrap}nav b{width:100%}.controls{padding:6px}}
+</style>
+<nav><b>Daniel Martínez</b><a href="https://github.com/Suxve10/portfolio" data-t="Code ↗|Código ↗">Code ↗</a><button id="language">Español</button></nav>
+<main>
+<header>
+<div><div class="tag" data-t="Retail systems · Las Vegas, NV|Sistemas para comercios · Las Vegas, NV">Retail systems · Las Vegas, NV</div>
+<h1 data-t="Software for the shop floor.|Software para el día a día de una tienda.">Software for the shop floor.</h1>
+<p data-t="I’m Daniel Martínez. I work in point-of-sale support and build bilingual web tools for the people who run stores. Here’s how I approached one problem across two locations.|Soy Daniel Martínez. Trabajo en soporte de puntos de venta y desarrollo herramientas web bilingües para comercios. Así abordé un problema que comparten dos sucursales.">I’m Daniel Martínez. I work in point-of-sale support and build bilingual web tools for the people who run stores. Here’s how I approached one problem across two locations.</p>
+<a class="cta" href="#demo" data-t="Try the inventory demo ↓|Probar la demostración ↓">Try the inventory demo ↓</a></div>
+<div class="art" aria-hidden="true"><div class="line"><small>DM / 01</small><small>EN • ES</small></div>
+<svg viewBox="0 0 420 242" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+<defs><g id="shop"><path d="M5 44h131v88H5zM11 44V24h119v20M5 44l-5 23h141l-5-23" fill="#163d40"/><path d="M0 67q10 18 20 0 10 18 20 0 10 18 20 0 10 18 20 0 10 18 20 0 10 18 20 0 10 18 21 0" fill="currentColor"/><path d="M16 86h66v34H16zM95 86h29v46H95zM49 86v34M20 66l3-22m17 22 2-22m18 22 1-22m19 22-1-22m21 22-2-22m22 22-3-22"/><path d="M27 33h38M24 98l6-6m0 12 12-12M101 110h3" stroke-linecap="round"/></g></defs>
+<path d="M90 106V54h240v52" stroke-dasharray="5 6" stroke="#82bdb4"/>
+<rect x="184" y="28" width="52" height="52" rx="15" fill="#ccf785"/>
+<path d="M197 64V52m13 12V41m13 23V49" stroke="#132d32" stroke-width="5" stroke-linecap="round"/>
+<use href="#shop" x="20" y="76"/><use href="#shop" x="258" y="76"/>
+<path d="M12 209h159m77 0h159" stroke-linecap="round"/>
+</svg><div class="line"><small>Lake Mead</small><small>Tropicana</small></div></div>
+</header>
+<section><small data-t="01 / Selected project|01 / Proyecto destacado">01 / Selected project</small><h2>Rubio’s Carnicería</h2>
+<div class="cards">
+<article><small data-t="Customers|Clientes">Customers</small><h3 data-t="Find the right store|Elegir la sucursal">Find the right store</h3><p data-t="I organized location-specific shopping and quote requests in English and Spanish, with a kitchen menu for Tropicana.|Organicé las compras por sucursal y las solicitudes de cotización en español e inglés, con un menú de cocina para Tropicana.">I organized location-specific shopping and quote requests in English and Spanish, with a kitchen menu for Tropicana.</p></article>
+<article><small data-t="Employees|Personal">Employees</small><h3 data-t="Keep a shift simple|Simplificar el turno">Keep a shift simple</h3><p data-t="I worked on a mobile employee experience for recording shifts and finding pay statements. Staff enter through a separate app chooser.|Trabajé en una interfaz móvil para registrar turnos y consultar recibos de pago. El personal elige su aplicación desde un menú aparte.">I worked on a mobile employee experience for recording shifts and finding pay statements. Staff enter through a separate app chooser.</p></article>
+<article><small data-t="Managers|Gerencia">Managers</small><h3 data-t="Separate store counts|Separar inventarios">Separate store counts</h3><p data-t="Managers choose a store before reviewing stock and purchase orders. A shared catalog still needs an independent count for each location.|La gerencia elige la sucursal antes de revisar el inventario y las órdenes de compra. Aunque el catálogo sea el mismo, cada tienda lleva su propio conteo.">Managers choose a store before reviewing stock and purchase orders. A shared catalog still needs an independent count for each location.</p></article>
+</div></section>
+<section id="demo"><small data-t="02 / Interactive example|02 / Ejemplo interactivo">02 / Interactive example</small>
+<h2 data-t="How much should we reorder?|¿Cuánto hay que pedir?">How much should we reorder?</h2>
+<p data-t="Try changing the shelf count from 6 to 9. Then switch stores. The example uses fictional numbers and never sends an order.|Cambia la cantidad disponible de 6 a 9. Después cambia de sucursal. Los datos son ficticios y no se envía ningún pedido.">Try changing the shelf count from 6 to 9. Then switch stores. The example uses fictional numbers and never sends an order.</p>
+<div class="panel">
+<div class="controls">
+<div class="line"><b data-t="Corn tortillas · packs|Tortillas de maíz · paquetes">Corn tortillas · packs</b><button id="reset" data-t="Reset|Reiniciar">Reset</button></div>
+<div class="switch"><button data-id="north" aria-pressed="true" data-t="Store A|Tienda A">Store A</button><button data-id="south" aria-pressed="false" data-t="Store B|Tienda B">Store B</button></div>
+<div class="fields">
+<label><span data-t="On the shelf|Disponibles">On the shelf</span><input id="onHand" type="number" min="0" max="9999" inputmode="numeric" required></label>
+<label><span data-t="On the way|En camino">On the way</span><input id="incoming" type="number" min="0" max="9999" inputmode="numeric" required></label>
+<label><span data-t="Reorder at|Pedir al llegar a">Reorder at</span><input id="minimum" type="number" min="0" max="9999" inputmode="numeric" required></label>
+<label><span data-t="Target stock|Cantidad ideal">Target stock</span><input id="target" type="number" min="0" max="9999" inputmode="numeric" required></label>
+</div></div>
+<div class="result" aria-live="polite" aria-atomic="true">
+<small data-t="Suggested order · packs|Pedido sugerido · paquetes">Suggested order · packs</small>
+<output id="order" for="onHand incoming minimum target"></output>
+<div class="track" aria-hidden="true"><div id="shelf"></div><div id="transit"></div></div>
+<p id="math"></p><p id="reason"></p></div></div>
+<p class="note" data-t="This standalone example runs in your browser. Reloading restores the sample counts.|Este ejemplo se ejecuta en tu navegador. Al recargar la página se restauran los datos de ejemplo.">This standalone example runs in your browser. Reloading restores the sample counts.</p></section>
+<section><small data-t="03 / Engineering notes|03 / Notas de desarrollo">03 / Engineering notes</small>
+<h2 data-t="Behind the decisions|Decisiones de diseño">Behind the decisions</h2>
+<details open><summary data-t="What did I own?|¿Cuál fue mi función?">What did I own?</summary>
+<p data-t="I defined the retail workflows, directed the interface, reviewed bilingual wording and tested the results. The business site uses WordPress, PHP, JavaScript and CSS. This public demo is a separate implementation.|Definí los procesos de la tienda, dirigí el diseño de la interfaz, revisé los textos en ambos idiomas y probé los resultados. El sitio utiliza WordPress, PHP, JavaScript y CSS. Esta demostración se desarrolló por separado.">I defined the retail workflows, directed the interface, reviewed bilingual wording and tested the results. The business site uses WordPress, PHP, JavaScript and CSS. This public demo is a separate implementation.</p></details>
+<details><summary data-t="Why separate the threshold and target?|¿Por qué separar el mínimo de la cantidad ideal?">Why separate the threshold and target?</summary>
+<p data-t="The threshold determines when to order. The target determines how much. Including confirmed deliveries prevents recommending a second purchase for stock already on its way.|El mínimo indica cuándo pedir. La cantidad ideal determina cuánto pedir. Tomar en cuenta las entregas confirmadas evita sugerir otra compra de mercancía que ya viene en camino.">The threshold determines when to order. The target determines how much. Including confirmed deliveries prevents recommending a second purchase for stock already on its way.</p></details>
+<details><summary data-t="How is it tested?|¿Cómo se prueba?">How is it tested?</summary>
+<p data-t="Six Node.js tests cover the reorder calculation, threshold boundaries, incoming deliveries, empty shelves, invalid inputs and independent store updates. The browser and tests run the same function.|Seis pruebas en Node.js verifican el cálculo, los límites del mínimo, las entregas pendientes, los estantes vacíos, los datos inválidos y la independencia de cada tienda. El navegador y las pruebas usan la misma función.">Six Node.js tests cover the reorder calculation, threshold boundaries, incoming deliveries, empty shelves, invalid inputs and independent store updates. The browser and tests run the same function.</p></details>
+</section>
+</main><footer><b>Daniel Martínez · Las Vegas, NV</b><a href="https://github.com/Suxve10/portfolio" data-t="View code and tests ↗|Ver código y pruebas ↗">View code and tests ↗</a></footer>
+<script src="stock.js"></script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const sample = {
+  north: { onHand: 6, incoming: 4, minimum: 8, target: 24 },
+  south: { onHand: 16, incoming: 0, minimum: 8, target: 24 }
+};
+let stores = sample, selected = 'north', spanish = false;
+const fields = [...document.querySelectorAll('input')];
+const locations = [...document.querySelectorAll('[data-id]')];
+const say = (en, es) => spanish ? es : en;
+
+function show() {
+  const values = Object.fromEntries(fields.map(f => [f.id, f.valueAsNumber]));
+  const { onHand, incoming, minimum, target } = values;
+  const valid = fields.every(f => f.validity.valid);
+  if (!valid || target < minimum) {
+    el('order').value = '—';
+    el('math').textContent = '';
+    el('shelf').style.width = el('transit').style.width = '0%';
+    el('reason').textContent = valid
+      ? say('Target must equal or exceed the reorder point.', 'La cantidad ideal debe ser igual o mayor que el mínimo.')
+      : say('Enter whole numbers from 0 to 9,999.', 'Usa números enteros del 0 al 9,999.');
+    return;
+  }
+  // Only save a complete valid edit. Never carry a partial input into another store.
+  stores = StockDemo.updateStore(stores, selected, values);
+  const { order, available } = StockDemo.recommend(values);
+  el('order').value = order;
+  const scale = Math.max(target, available, 1);
+  el('shelf').style.width = 100 * onHand / scale + '%';
+  el('transit').style.width = 100 * incoming / scale + '%';
+  el('math').textContent = onHand + say(' on shelf + ', ' disponibles + ') + incoming +
+    say(' incoming = ', ' en camino = ') + available + say(' total', ' en total');
+  el('reason').textContent = order ? say('Target of ', 'Meta de ') + target + ' − ' + available + ' = ' + order
+    : onHand > minimum ? say('Stock is above the reorder point.', 'Hay más existencias que el mínimo.')
+    : say('The target is already covered.', 'Ya se cubre la cantidad ideal.');
+}
+
+function selectStore(key) {
+  selected = key;
+  locations.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === key)));
+  fields.forEach(f => { f.value = stores[key][f.id]; });
+  show();
+}
+locations.forEach(b => b.onclick = () => selectStore(b.dataset.id));
+fields.forEach(f => f.oninput = show);
+el('reset').onclick = () => { stores = sample; selectStore('north'); };
+el('language').onclick = () => {
+  spanish = !spanish;
+  document.documentElement.lang = spanish ? 'es' : 'en';
+  document.querySelectorAll('[data-t]').forEach(e => {
+    e.textContent = e.dataset.t.split('|')[Number(spanish)];
+  });
+  el('language').textContent = spanish ? 'English' : 'Español';
+  show();
+};
+selectStore('north');
+</script>
+</html>
